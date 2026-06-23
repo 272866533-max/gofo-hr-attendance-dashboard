@@ -1,0 +1,4 @@
+build_dashboard*.py
+__pycache__/
+/workbuddy.db
+.DS_Store

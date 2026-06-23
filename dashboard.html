@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOFO HR · 考勤分析 | 2026.05-06.23</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #0F0A05;
+  color: #E8DDD0;
+  padding-top: 56px;
+}
+
+/* === Scrollbar === */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #1A120A; }
+::-webkit-scrollbar-thumb { background: #E85D04; border-radius: 3px; }
+
+/* === Header === */
+.header {
+  background: linear-gradient(135deg, #1A0D00 0%, #2D1500 40%, #3D1C00 100%);
+  border-bottom: 1px solid rgba(232,93,4,0.2);
+  padding: 22px 40px;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute; top: -60%; right: -10%;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(232,93,4,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.header h1 { font-size: 22px; font-weight: 700; color: #FFB347; letter-spacing: 1.5px; position: relative; }
+.header p { font-size: 12px; color: rgba(255,180,80,0.5); margin-top: 4px; position: relative; }
+
+/* === Navigation === */
+.nav-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  display: flex;
+  background: rgba(15,10,5,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(232,93,4,0.15);
+  height: 56px;
+}
+.nav-bar .nav-item {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 500;
+  color: rgba(232,221,208,0.4);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.3s ease;
+  user-select: none;
+  gap: 6px;
+  letter-spacing: 0.5px;
+}
+.nav-bar .nav-item:hover { color: #FFB347; background: rgba(232,93,4,0.05); }
+.nav-bar .nav-item.active { color: #FFB347; border-bottom-color: #E85D04; background: rgba(232,93,4,0.08); }
+.nav-bar .nav-item .badge-nav {
+  font-size: 9px; font-weight: 600;
+  padding: 1px 7px; border-radius: 8px;
+  color: #fff;
+}
+.badge-nav-hrbp { background: #E85D04; }
+.badge-nav-hssc { background: #2563EB; }
+.badge-nav-all { background: rgba(255,180,80,0.3); color: #FFB347; }
+
+/* === Tab Content === */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.container { padding: 20px 28px; max-width: 1600px; margin: 0 auto; }
+
+/* === KPI Cards - Glass === */
+.kpi-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.kpi-card {
+  flex: 1; min-width: 130px;
+  background: linear-gradient(135deg, rgba(232,93,4,0.08) 0%, rgba(232,93,4,0.02) 100%);
+  border: 1px solid rgba(232,93,4,0.15);
+  border-radius: 12px;
+  padding: 14px 16px;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::after {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 60px; height: 60px;
+  background: radial-gradient(circle, rgba(232,93,4,0.1) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.kpi-card .label { font-size: 9px; color: rgba(232,221,208,0.4); text-transform: uppercase; letter-spacing: 1px; }
+.kpi-card .value { font-size: 22px; font-weight: 700; color: #FFB347; margin: 3px 0; letter-spacing: -0.5px; }
+.kpi-card .sub { font-size: 10px; color: rgba(232,221,208,0.3); }
+
+/* === Section === */
+.section {
+  background: linear-gradient(135deg, rgba(232,93,4,0.03) 0%, rgba(15,10,5,0.8) 100%);
+  border: 1px solid rgba(232,93,4,0.1);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  backdrop-filter: blur(5px);
+}
+.section-title {
+  font-size: 15px; font-weight: 700; color: #FFB347;
+  margin-bottom: 14px; padding-bottom: 10px;
+  border-bottom: 1px solid rgba(232,93,4,0.12);
+  display: flex; align-items: center; gap: 8px;
+  letter-spacing: 0.3px;
+}
+.section-subtitle { font-size: 10px; color: rgba(232,221,208,0.3); font-weight: 400; margin-left: 8px; }
+
+.badge-hrbp {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: linear-gradient(135deg, rgba(232,93,4,0.2), rgba(232,93,4,0.05));
+  border: 1px solid rgba(232,93,4,0.25);
+  color: #FFB347;
+  padding: 2px 10px; border-radius: 20px; font-size: 10px; font-weight: 600;
+}
+.badge-hrbp::before { content: '●'; font-size: 6px; color: #E85D04; }
+.badge-hssc {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: linear-gradient(135deg, rgba(37,99,235,0.2), rgba(37,99,235,0.05));
+  border: 1px solid rgba(37,99,235,0.25);
+  color: #60A5FA;
+  padding: 2px 10px; border-radius: 20px; font-size: 10px; font-weight: 600;
+}
+.badge-hssc::before { content: '●'; font-size: 6px; color: #2563EB; }
+
+.chart-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.chart-box { flex: 1; min-width: 300px; }
+.chart-box canvas { max-height: 300px; width: 100% !important; }
+.chart-box.intensity-chart { min-height: 400px; }
+.chart-box.intensity-chart canvas { min-height: 380px; max-height: 460px; }
+.chart-box h4 { font-size: 12px; color: rgba(232,221,208,0.5); margin-bottom: 6px; text-align: center; font-weight: 500; }
+
+/* === Tables === */
+.table-wrap { overflow-x: auto; border-radius: 8px; }
+.table-wrap::-webkit-scrollbar { height: 3px; }
+.table-wrap::-webkit-scrollbar-thumb { background: rgba(232,93,4,0.3); border-radius: 2px; }
+table { width: 100%; border-collapse: collapse; font-size: 11px; }
+th {
+  background: rgba(232,93,4,0.06);
+  color: rgba(255,180,80,0.7);
+  padding: 7px 8px;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(232,93,4,0.1);
+}
+td { padding: 6px 8px; border-bottom: 1px solid rgba(232,93,4,0.05); color: rgba(232,221,208,0.7); font-size: 11px; }
+tr:hover td { background: rgba(232,93,4,0.04); }
+.name-cell { font-weight: 600; color: #E8DDD0; }
+.rank-gold td { background: rgba(232,93,4,0.08) !important; }
+.rank-silver td { background: rgba(232,93,4,0.04) !important; }
+.rank-bronze td { background: rgba(232,93,4,0.02) !important; }
+.text-orange { color: #FFB347; font-weight: 600; }
+.text-red { color: #EF4444; font-weight: 600; }
+.text-center { text-align: center; }
+
+.two-col { display: flex; gap: 16px; }
+.two-col > div { flex: 1; min-width: 0; }
+.subsection-label { font-size: 11px; font-weight: 500; margin-bottom: 6px; letter-spacing: 0.3px; }
+
+/* === Note Box === */
+.note-box {
+  background: rgba(232,93,4,0.04);
+  border: 1px solid rgba(232,93,4,0.1);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 10px;
+  color: rgba(232,221,208,0.5);
+  margin-bottom: 12px;
+  line-height: 1.7;
+}
+.note-box strong { color: rgba(232,221,208,0.7); }
+.note-box code {
+  background: rgba(232,93,4,0.08);
+  padding: 1px 6px; border-radius: 3px;
+  font-size: 9px; color: #FFB347;
+}
+
+/* === Tip Cards === */
+.tip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.tip-card {
+  background: rgba(232,93,4,0.03);
+  border: 1px solid rgba(232,93,4,0.1);
+  border-radius: 10px;
+  padding: 14px;
+  transition: all 0.2s;
+}
+.tip-card:hover { border-color: rgba(232,93,4,0.25); background: rgba(232,93,4,0.05); }
+.tip-card h4 { color: #FFB347; font-size: 12px; margin-bottom: 5px; font-weight: 600; }
+.tip-card p { font-size: 11px; line-height: 1.6; color: rgba(232,221,208,0.5); }
+.tip-card.highlight {
+  background: linear-gradient(135deg, rgba(232,93,4,0.1), rgba(232,93,4,0.02));
+  border-color: rgba(232,93,4,0.25);
+}
+
+/* === Footer === */
+.footer { text-align: center; padding: 16px; font-size: 10px; color: rgba(232,221,208,0.15); letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>✦ GOFO HR · 考勤分析</h1>
+  <p>HRBP支持组 ／ HSSC支持组 · 2026.05.01 — 06.23 · 欧洲支持组 · 深圳办公</p>
+</div>
+
+<!-- Navigation -->
+<div class="nav-bar">
+  <div class="nav-item active" onclick="switchTab('overview')">
+    📋 总揽 <span class="badge-nav badge-nav-all">整体</span>
+  </div>
+  <div class="nav-item" onclick="switchTab('hrbp')">
+    🔶 HRBP <span class="badge-nav badge-nav-hrbp">15人</span>
+  </div>
+  <div class="nav-item" onclick="switchTab('hssc')">
+    🔷 HSSC <span class="badge-nav badge-nav-hssc">24人</span>
+  </div>
+</div>
+
+<!-- ====== OVERVIEW ====== -->
+<div class="tab-content active" id="tab-overview">
+<div class="container">
+  <div class="kpi-row" id="kpiOverviewRow"></div>
+
+  <div class="section">
+    <div class="section-title">🏃 到点跑路 · 双团队对比</div>
+    <div class="two-col">
+      <div><h4 class="badge-hrbp" style="margin-bottom:6px;">HRBP</h4><div class="table-wrap"><table id="ovLeaveHrbp"></table></div></div>
+      <div><h4 class="badge-hssc" style="margin-bottom:6px;">HSSC</h4><div class="table-wrap"><table id="ovLeaveHssc"></table></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🏆 卷王 &amp; 佛系 TOP3</div>
+    <div class="two-col">
+      <div>
+        <h4 class="badge-hrbp" style="margin-bottom:6px;">HRBP</h4>
+        <div class="table-wrap"><table id="ovJuanHrbp"></table></div>
+        <div style="margin-top:6px;"><div class="table-wrap"><table id="ovFoxiHrbp"></table></div></div>
+      </div>
+      <div>
+        <h4 class="badge-hssc" style="margin-bottom:6px;">HSSC</h4>
+        <div class="table-wrap"><table id="ovJuanHssc"></table></div>
+        <div style="margin-top:6px;"><div class="table-wrap"><table id="ovFoxiHssc"></table></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 工作时长强度</div>
+    <div class="chart-row">
+      <div class="chart-box intensity-chart"><h4>HRBP</h4><canvas id="ovIntensityHrbp"></canvas></div>
+      <div class="chart-box intensity-chart"><h4>HSSC</h4><canvas id="ovIntensityHssc"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">⏰ 下班后停留时长 <span class="section-subtitle">单位: 小时</span></div>
+    <div class="two-col">
+      <div><h4 class="badge-hrbp" style="margin-bottom:6px;">HRBP</h4><div class="table-wrap"><table id="ovCardHrbp"></table></div></div>
+      <div><h4 class="badge-hssc" style="margin-bottom:6px;">HSSC</h4><div class="table-wrap"><table id="ovCardHssc"></table></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🏖️ 调休 &amp; 请假趋势</div>
+    <div class="chart-box" style="max-width:700px;margin:0 auto;"><canvas id="ovLeaveTrend"></canvas></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📅 非工作日加班</div>
+    <div class="chart-row">
+      <div class="chart-box"><h4>HRBP</h4><canvas id="ovHolidayHrbp"></canvas></div>
+      <div class="chart-box"><h4>HSSC</h4><canvas id="ovHolidayHssc"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">💡 管理建议</div>
+    <div class="tip-grid" id="ovTips"></div>
+  </div>
+
+  <div class="footer">GOFO · 数据截止 2026-06-23 · HRBP 15人 · HSSC 24人</div>
+</div>
+</div>
+
+<!-- ====== HRBP ====== -->
+<div class="tab-content" id="tab-hrbp">
+<div class="container">
+  <div class="kpi-row" id="kpiHrbpRow"></div>
+
+  <div class="section">
+    <div class="section-title">🏃 到点跑路 <span class="badge-hrbp">HRBP</span></div>
+    <div class="note-box">
+      <strong>跑路率</strong> = 到点跑路天数 ÷ 有效工作日 &nbsp;·&nbsp; <strong>到点跑路</strong> = 末卡 ≤ 下班+30min<br>
+      <strong>标签判定</strong>：<code>跑路率≥70%→到点就跑</code> <code>50-70%→准点/暴走</code> <code>30-50%→偶尔加班</code> <code>10-30%→经常加班</code> <code>&lt;10%→卷王</code>
+    </div>
+    <div class="table-wrap"><table id="hrbpLeaveTable"></table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🏆 加班排行榜 <span class="badge-hrbp">HRBP</span></div>
+    <div class="two-col">
+      <div><p class="subsection-label" style="color:#FFB347;">🔥 卷王 TOP5</p><div class="table-wrap"><table id="hrbpJuanTable"></table></div></div>
+      <div><p class="subsection-label" style="color:#6EE7B7;">🌿 佛系 BOTTOM5</p><div class="table-wrap"><table id="hrbpFoxiTable"></table></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 工作时长强度 <span class="badge-hrbp">HRBP</span></div>
+    <div class="chart-box intensity-chart"><canvas id="hrbpIntensity"></canvas></div>
+    <div style="margin-top:10px;"><canvas id="hrbpWeekly"></canvas></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">⏰ 下班后停留时长 <span class="badge-hrbp">HRBP</span></div>
+    <div class="table-wrap"><table id="hrbpCardTable"></table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🏖️ 休假排行 <span class="badge-hrbp">HRBP</span></div>
+    <div class="table-wrap"><table id="hrbpLeavePerson"></table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">⏳ 缺勤时长 <span class="badge-hrbp">HRBP</span></div>
+    <div class="table-wrap"><table id="hrbpAbsence"></table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📝 补签分析 <span class="badge-hrbp">HRBP</span></div>
+    <div class="table-wrap"><table id="hrbpRetro"></table></div>
+  </div>
+  <div class="footer">HRBP支持组 · 15人</div>
+</div>
+</div>
+
+<!-- ====== HSSC ====== -->
+<div class="tab-content" id="tab-hssc">
+<div class="container">
+  <div class="kpi-row" id="kpiHsscRow"></div>
+
+  <div class="section">
+    <div class="section-title">🏃 到点跑路 <span class="badge-hssc">HSSC</span></div>
+    <div class="note-box">
+      <strong>跑路率</strong> = 到点跑路天数 ÷ 有效工作日 &nbsp;·&nbsp; <strong>到点跑路</strong> = 末卡 ≤ 下班+30min<br>
+      <strong>标签判定</strong>：<code>跑路率≥70%→到点就跑</code> <code>50-70%→准点/暴走</code> <code>30-50%→偶尔加班</code> <code>10-30%→经常加班</code> <code>&lt;10%→卷王</code>
+    </div>
+    <div class="table-wrap"><table id="hsscLeaveTable"></table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🏆 加班排行榜 <span class="badge-hssc">HSSC</span></div>
+    <div class="two-col">
+      <div><p class="subsection-label" style="color:#FFB347;">🔥 卷王 TOP5</p><div class="table-wrap"><table id="hsscJuanTable"></table></div></div>
+      <div><p class="subsection-label" style="color:#6EE7B7;">🌿 佛系 BOTTOM5</p><div class="table-wrap"><table id="hsscFoxiTable"></table></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 工作时长强度 <span class="badge-hssc">HSSC</span></div>
+    <div class="chart-box intensity-chart"><canvas id="hsscIntensity"></canvas></div>
+    <div style="margin-top:10px;"><canvas id="hsscWeekly"></canvas></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">⏰ 下班后停留时长 <span class="badge-hssc">HSSC</span></div>
+    <div class="table-wrap"><table id="hsscCardTable"></table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🏖️ 休假排行 <span class="badge-hssc">HSSC</span></div>
+    <div class="table-wrap"><table id="hsscLeavePerson"></table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">⏳ 缺勤时长 <span class="badge-hssc">HSSC</span></div>
+    <div class="table-wrap"><table id="hsscAbsence"></table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📝 补签分析 <span class="badge-hssc">HSSC</span></div>
+    <div class="table-wrap"><table id="hsscRetro"></table></div>
+  </div>
+  <div class="footer">HSSC支持组 · 24人</div>
+</div>
+</div>
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelector(`.nav-item[onclick*="'${name}'"]`).classList.add('active');
+  window.dispatchEvent(new Event('resize'));
+}
+
+fetch('./dashboard_data.json').then(r=>r.json()).then(d=>renderAll(d)).catch(e=>{
+  document.body.innerHTML += `<div style="color:#EF4444;padding:20px;background:#1A0D00;margin:20px;border-radius:12px;border:1px solid rgba(239,68,68,0.2);">❌ 加载失败: ${e.message}</div>`;
+});
+
+function renderAll(d) {
+  const { ts_hrbp: hr, ts_hssc: hs,
+    leave_rate_hrbp_v2: lrHrbp, leave_rate_hssc_v2: lrHssc,
+    juan_hrbp: jh, juan_hssc: js,
+    card_hrbp_v2: ch, card_hssc_v2: cs,
+    holiday_hrbp: hh, holiday_hssc: hhs,
+    intensity_hrbp: ih, intensity_hssc: is,
+    weekly_hrbp: wh, weekly_hssc: ws,
+    leave_hrbp: lh, leave_hssc: ls,
+    absence_hrbp: abh, absence_hssc: abs,
+    retro_hrbp: rh, retro_hssc: rs,
+    daily_leave_trend: dlt } = d;
+
+  function getLabel(r, a) {
+    if (r>=70 && a<0.5) return '🏃 到点就跑';
+    if (r>=70) return '📊 波动大';
+    if (r>=50 && a<0.5) return '⚡ 准点下班';
+    if (r>=50) return '📊 一半暴走';
+    if (r>=30) return '😐 偶尔加班';
+    if (r>=10) return '💪 经常加班';
+    if (a>=1) return '🔥 绝对卷王';
+    return '💪 加班为主';
+  }
+
+  function buildLeaveTable(data, tid, lim) {
+    const items = lim ? data.slice(0,lim) : data;
+    const t = document.getElementById(tid); if(!t) return;
+    let h='<thead><tr><th>#</th><th>姓名</th><th>跑路率</th><th>平均停留</th><th>中位停留</th><th>最大停留</th><th>标签</th></tr></thead><tbody>';
+    items.forEach((r,i)=>{
+      const c=i===0?'rank-gold':i===1?'rank-silver':i===2?'rank-bronze':'';
+      h+=`<tr class="${c}"><td class="text-center">${i+1}</td><td class="name-cell">${r[0]}</td>
+        <td class="text-orange">${r[1]}%</td><td>${r[2]}h</td><td>${r[3]}h</td><td>${r[4]}h</td>
+        <td>${getLabel(r[1],r[2])}</td></tr>`;
+    }); h+='</tbody>'; t.innerHTML = h;
+  }
+
+  function buildJuanTable(data, tid, n, rev) {
+    const t = document.getElementById(tid); if(!t) return;
+    const items = rev ? [...data].reverse().slice(0,n) : data.slice(0,n);
+    let h='<thead><tr><th>#</th><th>姓名</th><th>日均</th><th>日均加班</th><th>总加班</th><th>最大日</th><th>加班天</th></tr></thead><tbody>';
+    items.forEach((r,i)=>{
+      const c=i===0?'rank-gold':i===1?'rank-silver':i===2?'rank-bronze':'';
+      h+=`<tr class="${c}"><td class="text-center">${rev?data.length-i:i+1}</td>
+        <td class="name-cell">${r.姓名}</td><td>${r.日均工时}h</td>
+        <td class="text-orange">+${r.日均加班}h</td><td>${r.总加班}h</td>
+        <td>${r.最大单日}h</td><td>${r.加班天数}</td></tr>`;
+    }); h+='</tbody>'; t.innerHTML = h;
+  }
+
+  function buildCardTable(data, tid, lim) {
+    const t = document.getElementById(tid); if(!t) return;
+    const items = lim ? data.slice(0,lim) : data;
+    const sorted = [...items].sort((a,b)=>b[1]-a[1]);
+    let h='<thead><tr><th>#</th><th>姓名</th><th>平均下班后</th><th>中位下班后</th><th>最大下班后</th></tr></thead><tbody>';
+    sorted.forEach((r,i)=>{
+      const c=i===0?'rank-gold':i===1?'rank-silver':i===2?'rank-bronze':'';
+      h+=`<tr class="${c}"><td class="text-center">${i+1}</td><td class="name-cell">${r[0]}</td>
+        <td class="text-orange">${r[1]}h</td><td>${r[3]}h</td>
+        <td class="${r[2]>=4?'text-red':'text-orange'}">${r[2]}h</td></tr>`;
+    }); h+='</tbody>'; t.innerHTML = h;
+  }
+
+  // === KPI ===
+  document.getElementById('kpiOverviewRow').innerHTML = `
+    <div class="kpi-card"><div class="label">总人数</div><div class="value">39</div><div class="sub">HRBP 15 ／ HSSC 24</div></div>
+    <div class="kpi-card"><div class="label">HRBP 日均工时</div><div class="value">${hr.工作日人均工时}<span style="font-size:13px;font-weight:400;">h</span></div><div class="sub">加班率 ${hr.加班占比}%</div></div>
+    <div class="kpi-card"><div class="label">HSSC 日均工时</div><div class="value">${hs.工作日人均工时}<span style="font-size:13px;font-weight:400;">h</span></div><div class="sub">加班率 ${hs.加班占比}%</div></div>
+    <div class="kpi-card"><div class="label">休假记录</div><div class="value" style="font-size:20px;">310</div><div class="sub">调休248 · 事假16 · 年假8</div></div>
+    <div class="kpi-card"><div class="label">周期跨度</div><div class="value">54d</div><div class="sub">2026.05.01-06.23</div></div>
+  `;
+  document.getElementById('kpiHrbpRow').innerHTML = `
+    <div class="kpi-card"><div class="label">HRBP 人数</div><div class="value">15</div><div class="sub">${hr.总记录}条考勤</div></div>
+    <div class="kpi-card"><div class="label">日均工时</div><div class="value">${hr.工作日人均工时}h</div><div class="sub">加班率 ${hr.加班占比}%</div></div>
+    <div class="kpi-card"><div class="label">极端加班</div><div class="value">${hr['工作时长>10h占比']||0}%</div><div class="sub">>10h天数占比</div></div>
+  `;
+  document.getElementById('kpiHsscRow').innerHTML = `
+    <div class="kpi-card"><div class="label">HSSC 人数</div><div class="value">24</div><div class="sub">${hs.总记录}条考勤</div></div>
+    <div class="kpi-card"><div class="label">日均工时</div><div class="value">${hs.工作日人均工时}h</div><div class="sub">加班率 ${hs.加班占比}%</div></div>
+    <div class="kpi-card"><div class="label">极端加班</div><div class="value">${hs['工作时长>10h占比']||0}%</div><div class="sub">>10h天数占比</div></div>
+  `;
+
+  // === OVERVIEW ===
+  buildLeaveTable(lrHrbp, 'ovLeaveHrbp', 8);
+  buildLeaveTable(lrHssc, 'ovLeaveHssc', 8);
+  buildJuanTable(jh, 'ovJuanHrbp', 3, false);
+  buildJuanTable(jh, 'ovFoxiHrbp', 3, true);
+  buildJuanTable(js, 'ovJuanHssc', 3, false);
+  buildJuanTable(js, 'ovFoxiHssc', 3, true);
+  buildCardTable(ch, 'ovCardHrbp', 8);
+  buildCardTable(cs, 'ovCardHssc', 8);
+
+  function makeIntensity(canvasId, data) {
+    const tiers=['极低(<4h)','偏低(4-7h)','正常(7-8h)','偏高(8-9h)','高强度(9-10h)','超负荷(10-12h)','极限(>12h)'];
+    const colors=['rgba(255,255,255,0.08)','rgba(255,255,255,0.12)','#22C55E','#F59E0B','#F97316','#EF4444','#7C1D1D'];
+    const top = data.slice(0, 15).map(r=>r.姓名).reverse();
+    new Chart(document.getElementById(canvasId), { type:'bar', data:{
+      labels: top,
+      datasets: tiers.map((tier,ti)=>({
+        label: tier, data: top.map(n=>{const r=data.find(x=>x.姓名===n);return r?r[tier]:0;}),
+        backgroundColor: colors[ti], borderRadius: 0,
+      }))
+    }, options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      layout: { padding: { left: 10, right: 10 } },
+      scales: {
+        x: { stacked: true, title: { display: true, text: '天数', color: 'rgba(255,255,255,0.3)' }, grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: 'rgba(255,255,255,0.3)' } },
+        y: { stacked: true, ticks: { font: { size: 12, weight: 'bold' }, color: 'rgba(232,221,208,0.7)', autoSkip: false } }
+      },
+      plugins: { legend: { position: 'top', labels: { font: { size: 9 }, color: 'rgba(232,221,208,0.5)', boxWidth: 10, padding: 6 } } }
+    } });
+  }
+  makeIntensity('ovIntensityHrbp', ih);
+  makeIntensity('ovIntensityHssc', is);
+
+  if (dlt && dlt.length > 0) {
+    new Chart(document.getElementById('ovLeaveTrend'), { type:'bar', data:{
+      labels: dlt.map(r=>r.日期_str),
+      datasets: [
+        { label: '调休假', data: dlt.map(r=>r.调休假数), backgroundColor: '#E85D04', borderRadius: 3 },
+        { label: '请假', data: dlt.map(r=>r.请假数), backgroundColor: '#2563EB', borderRadius: 3 },
+      ]
+    }, options: { responsive: true, maintainAspectRatio: false,
+      scales: { x: { ticks: { color: 'rgba(255,255,255,0.3)', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.03)' } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: 'rgba(255,255,255,0.3)' }, grid: { color: 'rgba(255,255,255,0.03)' } } },
+      plugins: { legend: { position: 'top', labels: { color: 'rgba(232,221,208,0.5)', font: { size: 10 } } } }
+    } });
+  }
+
+  function makeHoliday(canvasId, data, color) {
+    if (!data.length) { const el=document.getElementById(canvasId); if(el) el.parentElement.innerHTML='<p style="text-align:center;color:rgba(255,255,255,0.2);padding:30px;">无记录</p>'; return; }
+    const top = data.slice(0, Math.min(data.length, 8));
+    new Chart(document.getElementById(canvasId), { type:'bar', data:{ labels: top.map(r=>r[0]), datasets:[{ label:'非工作日工时(h)', data: top.map(r=>r[1]), backgroundColor: color, borderRadius: 3 }] },
+      options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        scales: { x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: 'rgba(255,255,255,0.3)' } }, y: { ticks: { color: 'rgba(232,221,208,0.6)', font: { size: 11 } } } },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+  makeHoliday('ovHolidayHrbp', hh, '#E85D04');
+  makeHoliday('ovHolidayHssc', hhs, '#2563EB');
+
+  const tips = [
+    { title:'🔥 过度加班预警', content:'HRBP周慧颖(跑路率18.5%, 平均下班后2.15h, 最大7.2h)和谭佩伟(5.9%跑路率, 平均2h)是绝对卷王。HSSC袁望旺(0%跑路率, 平均3h, 最大8.5h)工作强度最高。建议评估工作负荷并考虑增援。', hl:true },
+    { title:'🎯 到点跑路管理', content:'HRBP张晶晶(86.2%)、黎泽仁(81.2%)到点就走但工时正常达标。陈好男(51.5%+1.29h)属半准点半暴走型。HSSC刘安妮(76.7%)、古蕊(71.4%)跑路率偏高，需确认任务饱和度。', hl:false },
+    { title:'🏖️ 休假洞察', content:'调休假248次(80%)占绝对主力。HRBP田沛艳(42h)、周慧颖(34h)调休最多。事假16次中古蕊(6次)占近半，需关注原因。', hl:false },
+    { title:'📝 补签管理', content:'共29条补签记录，黎泽仁(4次)和张辉娟(4次)最多。补签即未正常打卡，需提醒打卡纪律。', hl:false },
+    { title:'💪 强度均衡性', content:'关注"极低"与"极限"并存人员（熊秋英、赖瑜瑕等），任务分配可能不均衡。建议建立工时标准差预警。', hl:false },
+    { title:'🔍 扩展方向', content:'①周度趋势 ②欧洲时差协作成本 ③工时vs绩效交叉 ④管理者带队风格 ⑤季度同比', hl:false },
+  ];
+  const grid = document.getElementById('ovTips');
+  tips.forEach(t=>{grid.innerHTML+=`<div class="tip-card ${t.hl?'highlight':''}"><h4>${t.title}</h4><p>${t.content}</p></div>`;});
+
+  // === HRBP ===
+  buildLeaveTable(lrHrbp, 'hrbpLeaveTable');
+  buildJuanTable(jh, 'hrbpJuanTable', 5, false);
+  buildJuanTable(jh, 'hrbpFoxiTable', 5, true);
+  buildCardTable(ch, 'hrbpCardTable');
+  makeIntensity('hrbpIntensity', ih);
+  if (wh && wh.length > 0) {
+    new Chart(document.getElementById('hrbpWeekly'), { type:'line', data:{
+      labels: wh.map(r=>'W'+r.周序号),
+      datasets: [
+        { label: '平均工时(h)', data: wh.map(r=>r.平均工时), borderColor: '#E85D04', backgroundColor: 'rgba(232,93,4,0.05)', fill: true, tension: 0.3, yAxisID:'y', pointRadius: 2 },
+        { label: '加班率(%)', data: wh.map(r=>r.加班率), borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.05)', fill: true, tension: 0.3, yAxisID:'y1', borderDash:[4,4], pointRadius: 2 }
+      ]
+    }, options: { responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { ticks: { color:'rgba(255,255,255,0.3)', font:{size:9} }, grid:{color:'rgba(255,255,255,0.03)'} },
+        y: { beginAtZero:true, max:12, position:'left', grid:{color:'rgba(255,255,255,0.03)'}, ticks:{color:'rgba(255,255,255,0.3)'} },
+        y1: { beginAtZero:true, max:120, position:'right', grid:{drawOnChartArea:false}, ticks:{color:'rgba(255,255,255,0.2)'} }
+      },
+      plugins: { legend: { position:'top', labels:{color:'rgba(232,221,208,0.5)', font:{size:9}, boxWidth:12, padding:8} } }
+    } });
+  }
+
+  function buildLeavePerson(data, tid) {
+    const t=document.getElementById(tid); const pp=data.per_person;
+    if(!pp||!pp.length){if(t)t.innerHTML='<tr><td style="text-align:center;padding:20px;color:rgba(255,255,255,0.2);">暂无</td></tr>';return;}
+    let h='<thead><tr><th>#</th><th>姓名</th><th>总休时长</th><th>次数</th><th>调休</th><th>事假</th><th>年假</th><th>出差</th></tr></thead><tbody>';
+    pp.forEach((r,i)=>{const c=i===0?'rank-gold':i===1?'rank-silver':i===2?'rank-bronze':'';
+      h+=`<tr class="${c}"><td class="text-center">${i+1}</td><td class="name-cell">${r.姓名}</td>
+        <td class="text-orange">${r.总休假时长_h}h</td><td>${r.休假次数}次</td>
+        <td>${r.调休次数}</td><td>${r.事假次数}</td><td>${r.年假次数}</td><td>${r.出差次数}</td></tr>`;});
+    h+='</tbody>'; t.innerHTML = h;
+  }
+  buildLeavePerson(lh, 'hrbpLeavePerson');
+  buildLeavePerson(ls, 'hsscLeavePerson');
+
+  function buildAbsence(data, tid) {
+    const t=document.getElementById(tid);
+    if(!data||!data.length){if(t)t.innerHTML='<tr><td style="text-align:center;padding:20px;color:rgba(255,255,255,0.2);">暂无</td></tr>';return;}
+    let h='<thead><tr><th>#</th><th>姓名</th><th>总缺勤</th><th>缺勤天数</th></tr></thead><tbody>';
+    data.forEach((r,i)=>{const c=r.总缺勤_h>=2?'text-red':r.总缺勤_h>=1?'text-orange':'';
+      h+=`<tr><td class="text-center">${i+1}</td><td class="name-cell">${r.姓名}</td><td class="${c}">${r.总缺勤_h}h</td><td>${r.缺勤天数}天</td></tr>`;});
+    h+='</tbody>'; t.innerHTML = h;
+  }
+  buildAbsence(abh, 'hrbpAbsence');
+  buildAbsence(abs, 'hsscAbsence');
+
+  function buildRetro(data, tid) {
+    const t=document.getElementById(tid);
+    if(!data||!data.length){if(t)t.innerHTML='<tr><td style="text-align:center;padding:20px;color:rgba(255,255,255,0.2);">无</td></tr>';return;}
+    let h='<thead><tr><th>#</th><th>姓名</th><th>总补签</th><th>备注</th><th>系统</th><th>已通过</th></tr></thead><tbody>';
+    data.forEach((r,i)=>{const c=i===0?'rank-gold':i===1?'rank-silver':i===2?'rank-bronze':'';
+      h+=`<tr class="${c}"><td class="text-center">${i+1}</td><td class="name-cell">${r.姓名}</td>
+        <td class="text-orange">${r.总补签次数}次</td><td>${r.补签备注次数}次</td><td>${r.补卡记录次数}次</td><td>${r.已通过次数}次</td></tr>`;});
+    h+='</tbody>'; t.innerHTML = h;
+  }
+  buildRetro(rh, 'hrbpRetro');
+  buildRetro(rs, 'hsscRetro');
+
+  // === HSSC ===
+  buildLeaveTable(lrHssc, 'hsscLeaveTable');
+  buildJuanTable(js, 'hsscJuanTable', 5, false);
+  buildJuanTable(js, 'hsscFoxiTable', 5, true);
+  buildCardTable(cs, 'hsscCardTable');
+  makeIntensity('hsscIntensity', is);
+  if (ws && ws.length > 0) {
+    new Chart(document.getElementById('hsscWeekly'), { type:'line', data:{
+      labels: ws.map(r=>'W'+r.周序号),
+      datasets: [
+        { label: '平均工时(h)', data: ws.map(r=>r.平均工时), borderColor: '#E85D04', backgroundColor: 'rgba(232,93,4,0.05)', fill: true, tension: 0.3, yAxisID:'y', pointRadius: 2 },
+        { label: '加班率(%)', data: ws.map(r=>r.加班率), borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.05)', fill: true, tension: 0.3, yAxisID:'y1', borderDash:[4,4], pointRadius: 2 }
+      ]
+    }, options: { responsive: true, maintainAspectRatio: false, scales: {
+      x: { ticks:{color:'rgba(255,255,255,0.3)',font:{size:9}}, grid:{color:'rgba(255,255,255,0.03)'} },
+      y: { beginAtZero:true, max:12, position:'left', grid:{color:'rgba(255,255,255,0.03)'}, ticks:{color:'rgba(255,255,255,0.3)'} },
+      y1: { beginAtZero:true, max:120, position:'right', grid:{drawOnChartArea:false}, ticks:{color:'rgba(255,255,255,0.2)'} }
+    }, plugins: { legend: { position:'top', labels:{color:'rgba(232,221,208,0.5)', font:{size:9}, boxWidth:12, padding:8} } } } });
+  }
+
+  console.log('✅ Premium dashboard rendered');
+}
+</script>
+</body>
+</html>
