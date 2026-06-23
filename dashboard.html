@@ -9,20 +9,19 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  background: #1A1512;
-  color: #E8DDD0;
+  background: #F5F0EB;
+  color: #2D1B00;
   padding-top: 56px;
 }
 
 /* === Scrollbar === */
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #1A1512; }
+::-webkit-scrollbar-track { background: #F0EAE4; }
 ::-webkit-scrollbar-thumb { background: #E85D04; border-radius: 3px; }
 
 /* === Header === */
 .header {
-  background: linear-gradient(135deg, #1A0D00 0%, #2D1500 40%, #3D1C00 100%);
-  border-bottom: 1px solid rgba(232,93,4,0.2);
+  background: linear-gradient(135deg, #E85D04 0%, #F48C06 50%, #FF9F1C 100%);
   padding: 22px 40px;
   position: relative;
   overflow: hidden;
@@ -31,27 +30,27 @@ body {
   content: '';
   position: absolute; top: -60%; right: -10%;
   width: 500px; height: 500px;
-  background: radial-gradient(circle, rgba(232,93,4,0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
   border-radius: 50%;
 }
-.header h1 { font-size: 22px; font-weight: 700; color: #FFB347; letter-spacing: 1.5px; position: relative; }
-.header p { font-size: 12px; color: rgba(255,180,80,0.5); margin-top: 4px; position: relative; }
+.header h1 { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: 1.5px; position: relative; }
+.header p { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 4px; position: relative; }
 
 /* === Navigation === */
 .nav-bar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
   display: flex;
-  background: rgba(26,21,18,0.95);
+  background: rgba(255,255,255,0.95);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(232,93,4,0.15);
+  border-bottom: 1px solid rgba(232,93,4,0.12);
   height: 56px;
 }
 .nav-bar .nav-item {
   flex: 1;
   display: flex; align-items: center; justify-content: center;
   font-size: 13px; font-weight: 500;
-  color: rgba(232,221,208,0.4);
+  color: #999;
   cursor: pointer;
   border-bottom: 2px solid transparent;
   transition: all 0.3s ease;
@@ -59,8 +58,8 @@ body {
   gap: 6px;
   letter-spacing: 0.5px;
 }
-.nav-bar .nav-item:hover { color: #FFB347; background: rgba(232,93,4,0.05); }
-.nav-bar .nav-item.active { color: #FFB347; border-bottom-color: #E85D04; background: rgba(232,93,4,0.08); }
+.nav-bar .nav-item:hover { color: #E85D04; background: rgba(232,93,4,0.03); }
+.nav-bar .nav-item.active { color: #E85D04; border-bottom-color: #E85D04; background: rgba(232,93,4,0.05); }
 .nav-bar .nav-item .badge-nav {
   font-size: 9px; font-weight: 600;
   padding: 1px 7px; border-radius: 8px;
@@ -68,7 +67,7 @@ body {
 }
 .badge-nav-hrbp { background: #E85D04; }
 .badge-nav-hssc { background: #2563EB; }
-.badge-nav-all { background: rgba(255,180,80,0.3); color: #FFB347; }
+.badge-nav-all { background: rgba(232,93,4,0.15); color: #E85D04; }
 
 /* === Tab Content === */
 .tab-content { display: none; }
@@ -79,11 +78,11 @@ body {
 .kpi-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
 .kpi-card {
   flex: 1; min-width: 130px;
-  background: linear-gradient(135deg, rgba(232,93,4,0.08) 0%, rgba(232,93,4,0.02) 100%);
-  border: 1px solid rgba(232,93,4,0.15);
+  background: #fff;
+  border: 1px solid rgba(232,93,4,0.08);
   border-radius: 12px;
   padding: 14px 16px;
-  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 8px rgba(232,93,4,0.06);
   position: relative;
   overflow: hidden;
 }
@@ -91,44 +90,44 @@ body {
   content: '';
   position: absolute; top: 0; right: 0;
   width: 60px; height: 60px;
-  background: radial-gradient(circle, rgba(232,93,4,0.1) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(232,93,4,0.04) 0%, transparent 70%);
   border-radius: 50%;
 }
-.kpi-card .label { font-size: 9px; color: rgba(232,221,208,0.4); text-transform: uppercase; letter-spacing: 1px; }
-.kpi-card .value { font-size: 22px; font-weight: 700; color: #FFB347; margin: 3px 0; letter-spacing: -0.5px; }
-.kpi-card .sub { font-size: 10px; color: rgba(232,221,208,0.3); }
+.kpi-card .label { font-size: 9px; color: #999; text-transform: uppercase; letter-spacing: 1px; }
+.kpi-card .value { font-size: 22px; font-weight: 700; color: #E85D04; margin: 3px 0; letter-spacing: -0.5px; }
+.kpi-card .sub { font-size: 10px; color: #bbb; }
 
 /* === Section === */
 .section {
-  background: linear-gradient(135deg, rgba(232,93,4,0.03) 0%, rgba(26,21,18,0.8) 100%);
-  border: 1px solid rgba(232,93,4,0.1);
+  background: #fff;
+  border: 1px solid rgba(232,93,4,0.06);
   border-radius: 12px;
   padding: 20px;
   margin-bottom: 16px;
-  backdrop-filter: blur(5px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
 }
 .section-title {
-  font-size: 15px; font-weight: 700; color: #FFB347;
+  font-size: 15px; font-weight: 700; color: #3B1E00;
   margin-bottom: 14px; padding-bottom: 10px;
-  border-bottom: 1px solid rgba(232,93,4,0.12);
+  border-bottom: 1px solid rgba(232,93,4,0.1);
   display: flex; align-items: center; gap: 8px;
   letter-spacing: 0.3px;
 }
-.section-subtitle { font-size: 10px; color: rgba(232,221,208,0.3); font-weight: 400; margin-left: 8px; }
+.section-subtitle { font-size: 10px; color: #bbb; font-weight: 400; margin-left: 8px; }
 
 .badge-hrbp {
   display: inline-flex; align-items: center; gap: 4px;
-  background: linear-gradient(135deg, rgba(232,93,4,0.2), rgba(232,93,4,0.05));
-  border: 1px solid rgba(232,93,4,0.25);
-  color: #FFB347;
+  background: #FFF3E0;
+  border: 1px solid rgba(232,93,4,0.15);
+  color: #E85D04;
   padding: 2px 10px; border-radius: 20px; font-size: 10px; font-weight: 600;
 }
 .badge-hrbp::before { content: '●'; font-size: 6px; color: #E85D04; }
 .badge-hssc {
   display: inline-flex; align-items: center; gap: 4px;
-  background: linear-gradient(135deg, rgba(37,99,235,0.2), rgba(37,99,235,0.05));
-  border: 1px solid rgba(37,99,235,0.25);
-  color: #60A5FA;
+  background: #EBF2FF;
+  border: 1px solid rgba(37,99,235,0.15);
+  color: #2563EB;
   padding: 2px 10px; border-radius: 20px; font-size: 10px; font-weight: 600;
 }
 .badge-hssc::before { content: '●'; font-size: 6px; color: #2563EB; }
@@ -138,16 +137,16 @@ body {
 .chart-box canvas { max-height: 300px; width: 100% !important; }
 .chart-box.intensity-chart { min-height: 400px; }
 .chart-box.intensity-chart canvas { min-height: 380px; max-height: 460px; }
-.chart-box h4 { font-size: 12px; color: rgba(232,221,208,0.5); margin-bottom: 6px; text-align: center; font-weight: 500; }
+.chart-box h4 { font-size: 12px; color: #888; margin-bottom: 6px; text-align: center; font-weight: 500; }
 
 /* === Tables === */
 .table-wrap { overflow-x: auto; border-radius: 8px; }
 .table-wrap::-webkit-scrollbar { height: 3px; }
-.table-wrap::-webkit-scrollbar-thumb { background: rgba(232,93,4,0.3); border-radius: 2px; }
+.table-wrap::-webkit-scrollbar-thumb { background: rgba(232,93,4,0.2); border-radius: 2px; }
 table { width: 100%; border-collapse: collapse; font-size: 11px; }
 th {
-  background: rgba(232,93,4,0.06);
-  color: rgba(255,180,80,0.7);
+  background: #FFF8F0;
+  color: #8C4E00;
   padding: 7px 8px;
   text-align: left;
   font-weight: 600;
@@ -155,16 +154,16 @@ th {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  border-bottom: 1px solid rgba(232,93,4,0.1);
+  border-bottom: 1px solid rgba(232,93,4,0.08);
 }
-td { padding: 6px 8px; border-bottom: 1px solid rgba(232,93,4,0.05); color: rgba(232,221,208,0.7); font-size: 11px; }
-tr:hover td { background: rgba(232,93,4,0.04); }
-.name-cell { font-weight: 600; color: #E8DDD0; }
-.rank-gold td { background: rgba(232,93,4,0.08) !important; }
-.rank-silver td { background: rgba(232,93,4,0.04) !important; }
-.rank-bronze td { background: rgba(232,93,4,0.02) !important; }
-.text-orange { color: #FFB347; font-weight: 600; }
-.text-red { color: #EF4444; font-weight: 600; }
+td { padding: 6px 8px; border-bottom: 1px solid #F0EAE4; color: #555; font-size: 11px; }
+tr:hover td { background: #FFFAF5; }
+.name-cell { font-weight: 600; color: #2D1B00; }
+.rank-gold td { background: #FFF3E0 !important; }
+.rank-silver td { background: #FFF8F0 !important; }
+.rank-bronze td { background: #FFFCF5 !important; }
+.text-orange { color: #E85D04; font-weight: 600; }
+.text-red { color: #C62828; font-weight: 600; }
 .text-center { text-align: center; }
 
 .two-col { display: flex; gap: 16px; }
@@ -173,41 +172,41 @@ tr:hover td { background: rgba(232,93,4,0.04); }
 
 /* === Note Box === */
 .note-box {
-  background: rgba(232,93,4,0.04);
-  border: 1px solid rgba(232,93,4,0.1);
+  background: #FFF8E1;
+  border: 1px solid rgba(255,160,0,0.2);
   border-radius: 8px;
   padding: 10px 14px;
   font-size: 10px;
-  color: rgba(232,221,208,0.5);
+  color: #888;
   margin-bottom: 12px;
   line-height: 1.7;
 }
-.note-box strong { color: rgba(232,221,208,0.7); }
+.note-box strong { color: #555; }
 .note-box code {
-  background: rgba(232,93,4,0.08);
+  background: #FFF3E0;
   padding: 1px 6px; border-radius: 3px;
-  font-size: 9px; color: #FFB347;
+  font-size: 9px; color: #E85D04;
 }
 
 /* === Tip Cards === */
 .tip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
 .tip-card {
-  background: rgba(232,93,4,0.03);
-  border: 1px solid rgba(232,93,4,0.1);
+  background: #FFFAF5;
+  border: 1px solid rgba(232,93,4,0.08);
   border-radius: 10px;
   padding: 14px;
   transition: all 0.2s;
 }
-.tip-card:hover { border-color: rgba(232,93,4,0.25); background: rgba(232,93,4,0.05); }
-.tip-card h4 { color: #FFB347; font-size: 12px; margin-bottom: 5px; font-weight: 600; }
-.tip-card p { font-size: 11px; line-height: 1.6; color: rgba(232,221,208,0.5); }
+.tip-card:hover { border-color: rgba(232,93,4,0.2); background: #FFF3E0; }
+.tip-card h4 { color: #E85D04; font-size: 12px; margin-bottom: 5px; font-weight: 600; }
+.tip-card p { font-size: 11px; line-height: 1.6; color: #888; }
 .tip-card.highlight {
-  background: linear-gradient(135deg, rgba(232,93,4,0.1), rgba(232,93,4,0.02));
-  border-color: rgba(232,93,4,0.25);
+  background: #FFF3E0;
+  border-color: #E85D04;
 }
 
 /* === Footer === */
-.footer { text-align: center; padding: 16px; font-size: 10px; color: rgba(232,221,208,0.15); letter-spacing: 1px; }
+.footer { text-align: center; padding: 16px; font-size: 10px; color: #ccc; letter-spacing: 1px; }
 </style>
 </head>
 <body>
@@ -506,7 +505,7 @@ function renderAll(d) {
 
   function makeIntensity(canvasId, data) {
     const tiers=['极低(<4h)','偏低(4-7h)','正常(7-8h)','偏高(8-9h)','高强度(9-10h)','超负荷(10-12h)','极限(>12h)'];
-    const colors=['rgba(255,255,255,0.08)','rgba(255,255,255,0.12)','#22C55E','#F59E0B','#F97316','#EF4444','#7C1D1D'];
+    const colors=['rgba(0,0,0,0.08)','rgba(0,0,0,0.15)','#22C55E','#F59E0B','#F97316','#EF4444','#7C1D1D'];
     const top = data.slice(0, 15).map(r=>r.姓名).reverse();
     new Chart(document.getElementById(canvasId), { type:'bar', data:{
       labels: top,
@@ -518,10 +517,10 @@ function renderAll(d) {
       indexAxis: 'y', responsive: true, maintainAspectRatio: false,
       layout: { padding: { left: 10, right: 10 } },
       scales: {
-        x: { stacked: true, title: { display: true, text: '天数', color: 'rgba(255,255,255,0.3)' }, grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: 'rgba(255,255,255,0.3)' } },
-        y: { stacked: true, ticks: { font: { size: 12, weight: 'bold' }, color: 'rgba(232,221,208,0.7)', autoSkip: false } }
+        x: { stacked: true, title: { display: true, text: '天数', color: '#999' }, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { color: '#999' } },
+        y: { stacked: true, ticks: { font: { size: 12, weight: 'bold' }, color: '#555', autoSkip: false } }
       },
-      plugins: { legend: { position: 'top', labels: { font: { size: 9 }, color: 'rgba(232,221,208,0.5)', boxWidth: 10, padding: 6 } } }
+      plugins: { legend: { position: 'top', labels: { font: { size: 9 }, color: '#888', boxWidth: 10, padding: 6 } } }
     } });
   }
   makeIntensity('ovIntensityHrbp', ih);
@@ -535,17 +534,17 @@ function renderAll(d) {
         { label: '请假', data: dlt.map(r=>r.请假数), backgroundColor: '#2563EB', borderRadius: 3 },
       ]
     }, options: { responsive: true, maintainAspectRatio: false,
-      scales: { x: { ticks: { color: 'rgba(255,255,255,0.3)', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.03)' } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: 'rgba(255,255,255,0.3)' }, grid: { color: 'rgba(255,255,255,0.03)' } } },
-      plugins: { legend: { position: 'top', labels: { color: 'rgba(232,221,208,0.5)', font: { size: 10 } } } }
+      scales: { x: { ticks: { color: '#999', font: { size: 9 } }, grid: { color: 'rgba(0,0,0,0.04)' } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: '#999' }, grid: { color: 'rgba(0,0,0,0.04)' } } },
+      plugins: { legend: { position: 'top', labels: { color: '#888', font: { size: 10 } } } }
     } });
   }
 
   function makeHoliday(canvasId, data, color) {
-    if (!data.length) { const el=document.getElementById(canvasId); if(el) el.parentElement.innerHTML='<p style="text-align:center;color:rgba(255,255,255,0.2);padding:30px;">无记录</p>'; return; }
+    if (!data.length) { const el=document.getElementById(canvasId); if(el) el.parentElement.innerHTML='<p style="text-align:center;color:#bbb;padding:30px;">无记录</p>'; return; }
     const top = data.slice(0, Math.min(data.length, 8));
     new Chart(document.getElementById(canvasId), { type:'bar', data:{ labels: top.map(r=>r[0]), datasets:[{ label:'非工作日工时(h)', data: top.map(r=>r[1]), backgroundColor: color, borderRadius: 3 }] },
       options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-        scales: { x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: 'rgba(255,255,255,0.3)' } }, y: { ticks: { color: 'rgba(232,221,208,0.6)', font: { size: 11 } } } },
+        scales: { x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { color: '#999' } }, y: { ticks: { color: '#555', font: { size: 11 } } } },
         plugins: { legend: { display: false } }
       }
     });
@@ -579,17 +578,17 @@ function renderAll(d) {
       ]
     }, options: { responsive: true, maintainAspectRatio: false,
       scales: {
-        x: { ticks: { color:'rgba(255,255,255,0.3)', font:{size:9} }, grid:{color:'rgba(255,255,255,0.03)'} },
-        y: { beginAtZero:true, max:12, position:'left', grid:{color:'rgba(255,255,255,0.03)'}, ticks:{color:'rgba(255,255,255,0.3)'} },
-        y1: { beginAtZero:true, max:120, position:'right', grid:{drawOnChartArea:false}, ticks:{color:'rgba(255,255,255,0.2)'} }
+        x: { ticks: { color:'#999', font:{size:9} }, grid:{color:'rgba(0,0,0,0.04)'} },
+        y: { beginAtZero:true, max:12, position:'left', grid:{color:'rgba(0,0,0,0.04)'}, ticks:{color:'#999'} },
+        y1: { beginAtZero:true, max:120, position:'right', grid:{drawOnChartArea:false}, ticks:{color:'#bbb'} }
       },
-      plugins: { legend: { position:'top', labels:{color:'rgba(232,221,208,0.5)', font:{size:9}, boxWidth:12, padding:8} } }
+      plugins: { legend: { position:'top', labels:{color:'#888', font:{size:9}, boxWidth:12, padding:8} } }
     } });
   }
 
   function buildLeavePerson(data, tid) {
     const t=document.getElementById(tid); const pp=data.per_person;
-    if(!pp||!pp.length){if(t)t.innerHTML='<tr><td style="text-align:center;padding:20px;color:rgba(255,255,255,0.2);">暂无</td></tr>';return;}
+    if(!pp||!pp.length){if(t)t.innerHTML='<tr><td style="text-align:center;padding:20px;color:#bbb;">暂无</td></tr>';return;}
     let h='<thead><tr><th>#</th><th>姓名</th><th>总休时长</th><th>次数</th><th>调休</th><th>事假</th><th>年假</th><th>出差</th></tr></thead><tbody>';
     pp.forEach((r,i)=>{const c=i===0?'rank-gold':i===1?'rank-silver':i===2?'rank-bronze':'';
       h+=`<tr class="${c}"><td class="text-center">${i+1}</td><td class="name-cell">${r.姓名}</td>
@@ -602,7 +601,7 @@ function renderAll(d) {
 
   function buildAbsence(data, tid) {
     const t=document.getElementById(tid);
-    if(!data||!data.length){if(t)t.innerHTML='<tr><td style="text-align:center;padding:20px;color:rgba(255,255,255,0.2);">暂无</td></tr>';return;}
+    if(!data||!data.length){if(t)t.innerHTML='<tr><td style="text-align:center;padding:20px;color:#bbb;">暂无</td></tr>';return;}
     let h='<thead><tr><th>#</th><th>姓名</th><th>总缺勤</th><th>缺勤天数</th></tr></thead><tbody>';
     data.forEach((r,i)=>{const c=r.总缺勤_h>=2?'text-red':r.总缺勤_h>=1?'text-orange':'';
       h+=`<tr><td class="text-center">${i+1}</td><td class="name-cell">${r.姓名}</td><td class="${c}">${r.总缺勤_h}h</td><td>${r.缺勤天数}天</td></tr>`;});
@@ -613,7 +612,7 @@ function renderAll(d) {
 
   function buildRetro(data, tid) {
     const t=document.getElementById(tid);
-    if(!data||!data.length){if(t)t.innerHTML='<tr><td style="text-align:center;padding:20px;color:rgba(255,255,255,0.2);">无</td></tr>';return;}
+    if(!data||!data.length){if(t)t.innerHTML='<tr><td style="text-align:center;padding:20px;color:#bbb;">无</td></tr>';return;}
     let h='<thead><tr><th>#</th><th>姓名</th><th>总补签</th><th>备注</th><th>系统</th><th>已通过</th></tr></thead><tbody>';
     data.forEach((r,i)=>{const c=i===0?'rank-gold':i===1?'rank-silver':i===2?'rank-bronze':'';
       h+=`<tr class="${c}"><td class="text-center">${i+1}</td><td class="name-cell">${r.姓名}</td>
@@ -637,10 +636,10 @@ function renderAll(d) {
         { label: '加班率(%)', data: ws.map(r=>r.加班率), borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.05)', fill: true, tension: 0.3, yAxisID:'y1', borderDash:[4,4], pointRadius: 2 }
       ]
     }, options: { responsive: true, maintainAspectRatio: false, scales: {
-      x: { ticks:{color:'rgba(255,255,255,0.3)',font:{size:9}}, grid:{color:'rgba(255,255,255,0.03)'} },
-      y: { beginAtZero:true, max:12, position:'left', grid:{color:'rgba(255,255,255,0.03)'}, ticks:{color:'rgba(255,255,255,0.3)'} },
-      y1: { beginAtZero:true, max:120, position:'right', grid:{drawOnChartArea:false}, ticks:{color:'rgba(255,255,255,0.2)'} }
-    }, plugins: { legend: { position:'top', labels:{color:'rgba(232,221,208,0.5)', font:{size:9}, boxWidth:12, padding:8} } } } });
+      x: { ticks:{color:'#999',font:{size:9}}, grid:{color:'rgba(0,0,0,0.04)'} },
+      y: { beginAtZero:true, max:12, position:'left', grid:{color:'rgba(0,0,0,0.04)'}, ticks:{color:'#999'} },
+      y1: { beginAtZero:true, max:120, position:'right', grid:{drawOnChartArea:false}, ticks:{color:'#bbb'} }
+    }, plugins: { legend: { position:'top', labels:{color:'#888', font:{size:9}, boxWidth:12, padding:8} } } } });
   }
 
   console.log('✅ Premium dashboard rendered');
